@@ -1,0 +1,119 @@
+// Prisma schema for Codecraft Task Management System for Keden.
+// Single database for users and tasks; horizontal scaling would split read replicas later.
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  employee
+  manager
+  admin
+}
+
+enum TaskStatus {
+  todo
+  in_progress
+  done
+}
+
+enum TaskPriority {
+  low
+  medium
+  high
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(employee)
+  department   String
+  createdAt    DateTime @default(now())
+
+  // Tasks assigned to this user (one user → many tasks)
+  assignedTasks Task[] @relation("AssignedTasks")
+
+  // Optional: tasks created by this user (audit trail; extend with Activity log later)
+  createdTasks Task[] @relation("CreatedTasks")
+
+  taskComments   TaskComment[]
+  taskActivities TaskActivity[]
+  notifications  Notification[]
+}
+
+model Task {
+  id          String       @id @default(cuid())
+  title       String
+  description String       @default("")
+  status      TaskStatus   @default(todo)
+  priority    TaskPriority @default(medium)
+  deadline    DateTime?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  assignedToId String?
+  assignedTo   User?   @relation("AssignedTasks", fields: [assignedToId], references: [id])
+
+  createdById String?
+  createdBy   User?   @relation("CreatedTasks", fields: [createdById], references: [id])
+
+  comments   TaskComment[]
+  activities TaskActivity[]
+  notifications Notification[]
+}
+
+model TaskComment {
+  id        String   @id @default(cuid())
+  content   String
+  roleAtTime Role
+  createdAt DateTime @default(now())
+
+  taskId String
+  task   Task   @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  authorId String
+  author   User   @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([taskId, createdAt])
+}
+
+model TaskActivity {
+  id          String   @id @default(cuid())
+  action      String
+  field       String?
+  fromValue   String?
+  toValue     String?
+  summary     String
+  roleAtTime  Role
+  createdAt   DateTime @default(now())
+
+  taskId String
+  task   Task   @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  actorId String
+  actor   User   @relation(fields: [actorId], references: [id], onDelete: Cascade)
+
+  @@index([taskId, createdAt])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  title     String
+  message   String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  taskId String?
+  task   Task?  @relation(fields: [taskId], references: [id], onDelete: SetNull)
+
+  @@index([userId, isRead, createdAt])
+}

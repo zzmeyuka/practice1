@@ -1,0 +1,50 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply min-h-screen;
+  }
+}
+
+@layer components {
+  /** Shared form controls — Notion/Jira-ish: tight radius, subtle border, crisp focus ring */
+  .input-field {
+    @apply w-full rounded-md border border-border bg-white px-3 py-2 text-sm text-slate-900 shadow-shell placeholder:text-slate-400 outline-none transition;
+    @apply hover:border-border-strong focus:border-brand focus:ring-2 focus:ring-brand/20;
+  }
+
+  .select-field {
+    @apply input-field cursor-pointer appearance-none bg-[length:14px_10px] bg-[right_.65rem_center] bg-no-repeat pr-9;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%2394a3b8' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m6 8 4 4 4-4'/%3E%3C/svg%3E");
+  }
+
+  .label-muted {
+    @apply block text-xs font-medium uppercase tracking-wide text-slate-500;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-md bg-brand px-4 py-2 text-sm font-semibold text-white shadow-shell transition hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:pointer-events-none disabled:opacity-50;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-md border border-border bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-shell transition hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300 disabled:pointer-events-none disabled:opacity-50;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center rounded-md px-3 py-1.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900;
+  }
+
+  .btn-danger-ghost {
+    @apply inline-flex items-center rounded-md px-2 py-1 text-xs font-medium text-red-600 transition hover:bg-red-50;
+  }
+
+  .card {
+    @apply rounded-lg border border-border bg-white shadow-card;
+  }
+
+  .kanban-column {
+    @apply flex min-h-[280px] flex-col rounded-lg border border-border bg-surface-subtle/80 shadow-shell;
+  }
+}
